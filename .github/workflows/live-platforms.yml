@@ -40,8 +40,9 @@ jobs:
             done
             rm -f $tmp 2>/dev/null && echo "⚠️ 下载失败：$out，保留旧文件"
           }
-          find . -maxdepth 1 -name "*.m3u" -delete 2>/dev/null
-          echo "🗑️  前置清理完成：删除当前目录所有旧的M3U文件"
+          # 🔧 只清理本工作流的源文件，不再删除所有 *.m3u（避免误删 live.m3u 等被跟踪文件）
+          rm -f huyayqk.m3u douyuyqk.m3u bililive.m3u yylunbo.m3u 2>/dev/null
+          echo "🗑️ 前置清理完成"
           echo "📥 开始下载M3U源文件"
           for url in "${M3U_URLS[@]}"; do
             fn=$(basename "$url" | cut -d'?' -f1 | cut -d'&' -f1)
@@ -55,16 +56,17 @@ jobs:
           echo "#EXTM3U" > "${MERGED_M3U}" 2>/dev/null
           tmp=$(mktemp)
           touch "$tmp"
-          for f in *.m3u; do 
+          for f in huyayqk.m3u douyuyqk.m3u bililive.m3u yylunbo.m3u; do 
             if [ -s "$f" ]; then 
               sed '1d' "$f" | grep -v '^$' >> "$tmp" 2>/dev/null
             fi
           done
           [ -s "$tmp" ] && awk 'NR%2==1{line=$0;next} !seen[$0]++{print line"\n"$0}' "$tmp" >> "${MERGED_M3U}" 2>/dev/null
           rm -f "$tmp" 2>/dev/null
-          find . -maxdepth 1 -name "*.m3u" ! -name "${MERGED_M3U}" -delete 2>/dev/null
-          echo "🗑️  已删除源M3U文件，仅保留 ${MERGED_M3U}"
-          
+          # 🔧 只删除本工作流产生的源文件
+          rm -f huyayqk.m3u douyuyqk.m3u bililive.m3u yylunbo.m3u 2>/dev/null
+          echo "🗑️ 已删除源M3U文件，仅保留 ${MERGED_M3U}"
+    
       - name: 暂存文件
         run: git add "${{ env.MERGED_M3U }}"
         continue-on-error: true
