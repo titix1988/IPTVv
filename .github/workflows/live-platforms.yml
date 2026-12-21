@@ -75,8 +75,9 @@ jobs:
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
 
           if git diff --cached --name-only | grep -q .; then
-            git pull --rebase origin $GITHUB_REF_NAME
             git commit -m "Live Platforms: $(TZ='Asia/Shanghai' date +'%Y-%m-%d %H:%M') (CST)"
+            git fetch origin $GITHUB_REF_NAME
+            git rebase origin/$GITHUB_REF_NAME
             git push origin HEAD:$GITHUB_REF_NAME
             echo "✅ 提交并推送完成"
           else
